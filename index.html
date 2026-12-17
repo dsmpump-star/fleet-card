@@ -870,6 +870,7 @@ async function addTID(){
   {const r=await apiPost({action:'saveTID',tid:val});setSyncStatus(r.success?'ok':'err');}
 }
 async function removeTID(t){
+  if(!db.transactions.some(x=>x.tid===t)&&!confirm(`Remove ${t}?`))return;
   if(db.transactions.some(x=>x.tid===t))return toast('Cannot remove — has transactions','err');
   db.tids=db.tids.filter(x=>x!==t);renderTIDs();toast(`${t} removed`,'err');saveLocal();
   {const r=await apiPost({action:'deleteTID',tid:t});setSyncStatus(r.success?'ok':'err');}
@@ -893,6 +894,7 @@ async function addCustomer(){
   {const r=await apiPost({action:'saveCustomer',name:val});setSyncStatus(r.success?'ok':'err');}
 }
 async function removeCustomer(name){
+  if(!db.transactions.some(t=>t.customer===name)&&!db.received.some(r=>r.customer===name)&&!confirm(`Remove ${name}?`))return;
   if(db.transactions.some(t=>t.customer===name)||db.received.some(r=>r.customer===name))
     return toast('Cannot remove — has entries','err');
   db.customers=db.customers.filter(c=>c!==name);renderCustomers();toast('Removed','err');saveLocal();
@@ -1149,6 +1151,7 @@ function editTxn(id){
     </div>`);
 }
 async function saveEditTxn(id){
+  if(!confirm('Save changes to this entry?'))return;
   const tid=document.getElementById('et-tid').value;
   const customer=document.getElementById('et-cust').value;
   const batch=document.getElementById('et-batch').value.trim();
@@ -1163,8 +1166,8 @@ async function saveEditTxn(id){
   {const r=await apiPost({action:'updateTransaction',data:db.transactions[i>=0?i:0]});setSyncStatus(r.success?'ok':'err');}
 }
 async function delTxn(id){
-  if(!confirm('Delete this entry?'))return;
   const _delT=db.transactions.find(t=>t.id===id);
+  if(!confirm(_delT?`Delete this entry?\n\n${_delT.tid} · Batch #${_delT.batch}\n${fmtDate(_delT.date)} · ${fmtAmt(_delT.amount)}\n\nThis cannot be undone.`:'Delete this entry?'))return;
   if(_delT)fleetLog('delete',`Deleted Batch #${_delT.batch} — ${_delT.customer||'Fleet Card'} — ${fmtAmt(_delT.amount)}`);
   db.transactions=db.transactions.filter(t=>t.id!==id);
   // Also remove verification mark and linked received entry from Sheets
