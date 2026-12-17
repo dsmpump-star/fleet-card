@@ -1059,6 +1059,7 @@ Continue?`))return;
     fleetLog('save', `Saved Batch #${batch} — ${customer} — ${fmtAmt(amount)}${stnoNums.length?' — STNO: '+stnoNums.join(' '):''}`);
   }
   refreshDSM();saveLocal();
+  if(entryFY&&entryFY!==activeFY)setTimeout(()=>toast(`Saved in ${fyLabel(entryFY)} — switch to that year in Settings to see, edit or delete it`),1500);
   sendPushNotification('Fleet Entry — Saved', isBlank?`Blank Batch #${batch}  (${tid})`:`${customer}  Batch #${batch}  ${fmtAmt(amount)}`);
   {const r=await apiPost({action:'saveTransaction',data:entry});setSyncStatus(r.success?'ok':'err');}
 }
@@ -1099,7 +1100,7 @@ function refreshDSM(){updatePendingBadge();
   document.getElementById('recent-count').textContent=recentT.length?`${recentT.length} entries`:'';
   if(!recentT.length){rl.innerHTML='';return;}
   const g={};recentT.forEach(t=>{if(!g[t.date])g[t.date]=[];g[t.date].push(t);});
-  rl.innerHTML=Object.entries(g).map(([d,es])=>`<div class="dg-hdr">📅 ${fmtDate(d)}</div>`+es.map(t=>txnHTML(t,false)).join('')).join('');
+  rl.innerHTML=Object.entries(g).map(([d,es])=>`<div class="dg-hdr">📅 ${fmtDate(d)}</div>`+es.map(t=>txnHTML(t,true)).join('')).join('');
 }
 
 function txnHTML(t,showDel){
